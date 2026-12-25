@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherEnhance AI — Topaz-Class Video Enhancing Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#06060a',
+            surface: '#0d0d14',
+            panel: '#12121d',
+            violetGlow: '#8b5cf6',
+            purpleNeon: '#a855f7',
+            purpleLight: '#c084fc',
+          },
+          boxShadow: {
+            'purple-glow': '0 0 28px -4px rgba(139, 92, 246, 0.5)',
+            'purple-soft': '0 0 16px -2px rgba(168, 85, 247, 0.32)',
+            'glass': '0 10px 36px rgba(0, 0, 0, 0.55)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: #06060a;
+      background-image:
+        radial-gradient(circle at 15% 8%, rgba(139, 92, 246, 0.14) 0%, transparent 36%),
+        radial-gradient(circle at 86% 90%, rgba(168, 85, 247, 0.12) 0%, transparent 40%),
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Glass Panels */
+    .glass-panel {
+      background: rgba(13, 13, 20, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(139, 92, 246, 0.16);
+    }
+
+    .glass-card {
+      background: rgba(18, 18, 29, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 24px -6px rgba(139, 92, 246, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07070c; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(192, 132, 252, 0.65); }
+
+    /* Purple Range Sliders */
+    input[type="range"].purple-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #8b5cf6 var(--val, 50%), rgba(255, 255, 255, 0.1) var(--val, 50%));
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].purple-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #a855f7;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.9);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].purple-slider::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+    input[type="range"].purple-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #a855f7;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.9);
+      cursor: pointer;
+    }
+
+    /* Toggle Switch */
+    .toggle-checkbox:checked + .toggle-label {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
+    }
+    .toggle-checkbox:checked + .toggle-label .toggle-dot {
+      transform: translateX(18px);
+    }
+
+    /* Sidebar Active State */
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.25) 0%, rgba(139, 92, 246, 0.04) 100%);
+      border-color: rgba(168, 85, 247, 0.55);
+      color: #ffffff;
+      box-shadow: inset 3px 0 0 #c084fc, 0 0 18px -6px rgba(139, 92, 246, 0.45);
+    }
+
+    /* Top Tab Active State */
+    .top-tab.active {
+      background: rgba(139, 92, 246, 0.24);
+      color: #ffffff;
+      border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 14px -4px rgba(168, 85, 247, 0.55);
+    }
+
+    /* View Fade Transition */
+    .view-section {
+      display: none;
+      animation: viewFade 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .view-section.active { display: block; }
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scanline Animation for Render Modal */
+    @keyframes scanlineMove {
+      0% { top: -8%; }
+      100% { top: 108%; }
+    }
+    .render-scanline {
+      position: absolute;
+      left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #c084fc, #a855f7, #ffffff, #a855f7, #c084fc, transparent);
+      box-shadow: 0 0 22px 6px rgba(168, 85, 247, 0.85);
+      animation: scanlineMove 1.8s linear infinite;
+      pointer-events: none;
+    }
+
+    /* Progress Shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .progress-shimmer {
+      background: linear-gradient(90deg, #7c3aed 0%, #c084fc 40%, #a855f7 60%, #7c3aed 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s linear infinite;
+    }
+
+    /* Toast Slide */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-anim { animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    /* Drag handle */
+    .compare-handle { touch-action: none; cursor: ew-resize; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-purple-500/40 selection:text-white">
+
+  <!-- Hidden global file input for real video/image upload -->
+  <input type="file" id="mediaUploadInput" accept="video/*,image/*" class="hidden" />
+
+  <!-- ================= TOP NAVIGATION BAR ================= -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-purple-500/20 px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
+    <!-- Brand -->
+    <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="navigateTo('dashboard')">
+      <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500 flex items-center justify-center shadow-purple-glow">
+        <i class="fa-solid fa-cube text-white text-sm"></i>
+      </div>
+      <div class="leading-none">
+        <div class="font-bold text-base sm:text-lg tracking-tight text-white">Aether<span class="text-purple-400">Enhance</span> <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 ml-1 align-middle">AI</span></div>
+        <div class="text-[10px] font-mono uppercase tracking-[0.16em] text-gray-400 mt-0.5">Video Engine v5.2 Pro</div>
+      </div>
+    </div>
+
+    <!-- Top Navigation Tabs (Desktop) -->
+    <nav class="hidden xl:flex items-center gap-1 bg-white/[0.03] border border-white/[0.07] rounded-full p-1">
+      <button onclick="navigateTo('dashboard')" data-route="dashboard" class="top-tab active px-3.5 py-1.5 rounded-full text-xs font-medium border border-transparent text-gray-400 hover:text-white transition-all">Dashboard</button>
+      <button onclick="navigateTo('upscaler')" data-route="upscaler" class="top-tab px-3.5 py-1.5 rounded-full text-xs font-medium border border-transparent text-gray-400 hover:text-white transition-all">Video Upscaler</button>
+      <button onclick="navigateTo('interpolation')" data-route="interpolation" class="top-tab px-3.5 py-1.5 rounded-full text-xs font-medium border border-transparent text-gray-400 hover:text-white transition-all">Frame Interpolation</button>
+      <button onclick="navigateTo('gaming')" data-route="gaming" class="top-tab px-3.5 py-1.5 rounded-full text-xs font-medium border border-transparent text-gray-400 hover:text-white transition-all">Gaming Optimizer</button>
+      <button onclick="navigateTo('restoration')" data-route="restoration" class="top-tab px-3.5 py-1.5 rounded-full text-xs font-medium border border-transparent text-gray-400 hover:text-white transition-all">Restoration</button>
+      <button onclick="navigateTo('queue')" data-route="queue" class="top-tab px-3.5 py-1.5 rounded-full text-xs font-medium border border-transparent text-gray-400 hover:text-white transition-all flex items-center gap-1.5">
+        Export Queue <span id="topQueueBadge" class="px-1.5 py-0.2 rounded-full bg-purple-500/30 text-purple-200 font-mono text-[10px]">3</span>
+      </button>
+    </nav>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono text-emerald-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>RTX Neural Engine</span>
+      </div>
+      <button onclick="triggerUpload()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-medium text-gray-200 transition-all">
+        <i class="fa-solid fa-cloud-arrow-up text-purple-400"></i>
+        <span class="hidden sm:inline">Upload Media</span>
+      </button>
+      <button onclick="startProcessingModal('Video Upscaler')" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-xs font-semibold text-white shadow-purple-glow transition-all active:scale-95">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>Enhance & Render</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= APP SHELL ================= -->
+  <div class="flex-1 flex flex-col lg:flex-row max-w-[1920px] w-full mx-auto">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="lg:w-64 shrink-0 glass-panel border-b lg:border-b-0 lg:border-r border-purple-500/15 p-3 lg:p-4 flex flex-col justify-between gap-4">
+      <div>
+        <div class="text-[10px] font-mono uppercase tracking-[0.18em] text-gray-500 px-2 mb-2.5">Workspaces</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
+          <button onclick="navigateTo('dashboard')" data-route="dashboard" class="nav-item active flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-left text-gray-300 hover:bg-white/[0.04] transition-all">
+            <span class="w-8 h-8 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center"><i class="fa-solid fa-house text-xs"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">Dashboard</div>
+              <div class="text-[10px] text-gray-500 truncate">Overview & Quick Launch</div>
+            </div>
+          </button>
+
+          <button onclick="navigateTo('upscaler')" data-route="upscaler" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-left text-gray-300 hover:bg-white/[0.04] transition-all">
+            <span class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-expand text-xs"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">Video Upscaler</div>
+              <div class="text-[10px] text-gray-500 truncate">4K/8K • Frame-by-Frame</div>
+            </div>
+          </button>
+
+          <button onclick="navigateTo('interpolation')" data-route="interpolation" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-left text-gray-300 hover:bg-white/[0.04] transition-all">
+            <span class="w-8 h-8 rounded-lg bg-fuchsia-500/15 text-fuchsia-400 flex items-center justify-center"><i class="fa-solid fa-gauge-high text-xs"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">Frame Interpolation</div>
+              <div class="text-[10px] text-gray-500 truncate">Chronos • 60–240 FPS</div>
+            </div>
+          </button>
+
+          <button onclick="navigateTo('gaming')" data-route="gaming" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-left text-gray-300 hover:bg-white/[0.04] transition-all">
+            <span class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-gamepad text-xs"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">Gaming Optimizer</div>
+              <div class="text-[10px] text-gray-500 truncate">HUD Lock • Clip Clarity</div>
+            </div>
+          </button>
+
+          <button onclick="navigateTo('restoration')" data-route="restoration" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-left text-gray-300 hover:bg-white/[0.04] transition-all">
+            <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-film text-xs"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">Restoration & Stabilize</div>
+              <div class="text-[10px] text-gray-500 truncate">De-flicker • Shake Crop</div>
+            </div>
+          </button>
+
+          <button onclick="navigateTo('queue')" data-route="queue" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-left text-gray-300 hover:bg-white/[0.04] transition-all">
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-list-check text-xs"></i></span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold truncate">Export Queue</span>
+                <span id="sideQueueBadge" class="text-[10px] font-mono px-1.5 rounded bg-purple-500/25 text-purple-200">3</span>
+              </div>
+              <div class="text-[10px] text-gray-500 truncate">Render Manager & Codecs</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulated GPU Status Widget -->
+      <div class="hidden lg:block rounded-2xl bg-gradient-to-br from-purple-950/40 via-surface to-obsidian border border-purple-500/25 p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold text-purple-200 flex items-center gap-1.5"><i class="fa-solid fa-microchip text-purple-400"></i> GPU Engine Load</span>
+          <span id="gpuLoadPct" class="font-mono text-[11px] text-purple-300">24%</span>
+        </div>
+        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mb-3">
+          <div id="gpuLoadBar" class="h-full w-1/4 bg-gradient-to-r from-violet-500 to-fuchsia-500 rounded-full transition-all duration-700"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[10px] font-mono text-gray-400">
+          <div class="bg-white/[0.03] rounded-lg p-2 border border-white/5">
+            <div class="text-gray-500">VRAM</div>
+            <div id="vramUsage" class="text-white mt-0.5">4.8 / 24 GB</div>
+          </div>
+          <div class="bg-white/[0.03] rounded-lg p-2 border border-white/5">
+            <div class="text-gray-500">TEMP</div>
+            <div id="gpuTemp" class="text-emerald-400 mt-0.5">48°C</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 p-4 lg:p-6 overflow-x-hidden">
+
+      <!-- ========================================================= -->
+      <!-- 1. DASHBOARD / HOME VIEW                                  -->
+      <!-- ========================================================= -->
+      <section id="view-dashboard" class="view-section active space-y-6">
+        <!-- Hero Banner -->
+        <div class="relative overflow-hidden rounded-3xl glass-panel border border-purple-500/25 p-6 sm:p-8 lg:p-10 shadow-glass">
+          <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-purple-600/20 blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 left-1/3 w-64 h-64 rounded-full bg-fuchsia-600/15 blur-3xl pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-[11px] font-mono text-purple-300 mb-4">
+                <i class="fa-solid fa-sparkles"></i> Next-Gen Frame-by-Frame Neural Reconstruction
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                Master every frame with <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-purple-400 to-fuchsia-400">AetherEnhance AI</span>
+              </h1>
+              <p class="text-sm sm:text-base text-gray-400 mt-3 leading-relaxed">
+                Topaz-class AI video upscaling up to 16K, 240fps optical-flow frame interpolation, gaming HUD edge protection, and archival restoration — all in dedicated, real-time studio workspaces.
+              </p>
+              <div class="flex flex-wrap items-center gap-3 mt-6">
+                <button onclick="navigateTo('upscaler')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-sm font-semibold text-white shadow-purple-glow transition-all flex items-center gap-2">
+                  <i class="fa-solid fa-expand"></i> Open Video Upscaler
+                </button>
+                <button onclick="triggerUpload()" class="px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-sm font-medium text-white transition-all flex items-center gap-2">
+                  <i class="fa-solid fa-upload text-purple-400"></i> Load Local Clip
+                </button>
+              </div>
+            </div>
+            <!-- Live Mini Stats -->
+            <div class="grid grid-cols-2 gap-3 sm:min-w-[260px]">
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-[11px] text-gray-400 font-mono">AI MODELS</div>
+                <div class="text-2xl font-bold text-white mt-1">6 Pro</div>
+                <div class="text-[10px] text-purple-400 mt-1">Proteus • Iris • Chronos</div>
+              </div>
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-[11px] text-gray-400 font-mono">MAX OUTPUT</div>
+                <div class="text-2xl font-bold text-white mt-1">16K</div>
+                <div class="text-[10px] text-emerald-400 mt-1">HDR10+ & 240 FPS</div>
+              </div>
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-[11px] text-gray-400 font-mono">ACTIVE JOBS</div>
+                <div class="text-2xl font-bold text-white mt-1" id="dashActiveJobs">3</div>
+                <div class="text-[10px] text-fuchsia-400 mt-1">GPU Accelerated</div>
+              </div>
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-[11px] text-gray-400 font-mono">EST. SPEED</div>
+                <div class="text-2xl font-bold text-white mt-1">42 <span class="text-xs font-normal text-gray-400">fps</span></div>
+                <div class="text-[10px] text-cyan-400 mt-1">FP16 Tensor Ready</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick-Launch AI Engines Grid -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-300 font-mono">AI Studio Modules</h2>
+            <span class="text-xs text-gray-500">Click any engine to open its dedicated interface</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div onclick="navigateTo('upscaler')" class="glass-card rounded-2xl p-5 cursor-pointer group">
+              <div class="w-11 h-11 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-4 group-hover:scale-110 transition-transform"><i class="fa-solid fa-expand text-lg"></i></div>
+              <h3 class="font-bold text-white text-base">Video Upscaler</h3>
+              <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">Frame-by-frame split-screen preview with Proteus v4, Iris v2 Face, Artemis v13, and Gaia CG models.</p>
+              <div class="mt-4 text-[11px] font-mono text-purple-400 flex items-center gap-1.5">Launch Workspace <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i></div>
+            </div>
+
+            <div onclick="navigateTo('interpolation')" class="glass-card rounded-2xl p-5 cursor-pointer group">
+              <div class="w-11 h-11 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-center text-fuchsia-400 mb-4 group-hover:scale-110 transition-transform"><i class="fa-solid fa-gauge-high text-lg"></i></div>
+              <h3 class="font-bold text-white text-base">Frame Interpolation</h3>
+              <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">Convert 24/30fps footage into silky 60fps, 120fps, or 240fps slow-motion via Chronos & Apollo AI.</p>
+              <div class="mt-4 text-[11px] font-mono text-fuchsia-400 flex items-center gap-1.5">Launch Workspace <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i></div>
+            </div>
+
+            <div onclick="navigateTo('gaming')" class="glass-card rounded-2xl p-5 cursor-pointer group">
+              <div class="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-4 group-hover:scale-110 transition-transform"><i class="fa-solid fa-gamepad text-lg"></i></div>
+              <h3 class="font-bold text-white text-base">Gaming & HUD Optimizer</h3>
+              <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">High-motion clarity, shadow boost, HUD/text edge locking, and Twitch/YouTube macroblock removal.</p>
+              <div class="mt-4 text-[11px] font-mono text-indigo-400 flex items-center gap-1.5">Launch Workspace <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i></div>
+            </div>
+
+            <div onclick="navigateTo('restoration')" class="glass-card rounded-2xl p-5 cursor-pointer group">
+              <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4 group-hover:scale-110 transition-transform"><i class="fa-solid fa-film text-lg"></i></div>
+              <h3 class="font-bold text-white text-base">Restoration & Stabilize</h3>
+              <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">Repair old footage with auto de-flicker, film grain control, scratch healing, and shake stabilization.</p>
+              <div class="mt-4 text-[11px] font-mono text-cyan-400 flex items-center gap-1.5">Launch Workspace <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Projects Preview -->
+        <div class="glass-panel rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-semibold text-white">Recent Projects Queue</h2>
+            <button onclick="navigateTo('queue')" class="text-xs font-mono text-purple-400 hover:text-purple-300">Open Full Manager →</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="text-gray-500 font-mono border-b border-white/[0.06]">
+                  <th class="pb-2.5 font-medium">PROJECT</th>
+                  <th class="pb-2.5 font-medium">AI MODEL</th>
+                  <th class="pb-2.5 font-medium">TARGET</th>
+                  <th class="pb-2.5 font-medium">STATUS</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.04]">
+                <tr>
+                  <td class="py-3 font-medium text-white">Valorant_Ace_Clutch.mp4</td>
+                  <td class="py-3 text-purple-300 font-mono">Gaia CG/Gaming</td>
+                  <td class="py-3 text-gray-400 font-mono">4K • 120 FPS</td>
+                  <td class="py-3"><span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-mono text-[10px]">Rendering 64%</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 font-medium text-white">Cyberpunk_Night_Walk.mov</td>
+                  <td class="py-3 text-fuchsia-300 font-mono">Proteus v4 Fine-Tune</td>
+                  <td class="py-3 text-gray-400 font-mono">8K Master • 60 FPS</td>
+                  <td class="py-3"><span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono text-[10px]">Queued</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 font-medium text-white">Anime_AMV_Sequence.mp4</td>
+                  <td class="py-3 text-cyan-300 font-mono">Chronos Fast</td>
+                  <td class="py-3 text-gray-400 font-mono">4K • 240 FPS</td>
+                  <td class="py-3"><span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-[10px]">Completed</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 2. VIDEO UPSCALER (TOPAZ-STYLE FRAME-BY-FRAME)            -->
+      <!-- ========================================================= -->
+      <section id="view-upscaler" class="view-section">
+        <div class="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-4">
+          <!-- Left: Split-Screen Canvas & Timeline -->
+          <div class="space-y-4">
+            <!-- Top Toolbar -->
+            <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-mono text-gray-400 mr-1">SAMPLE:</span>
+                <button onclick="setSampleScene('gaming')" data-sample="gaming" class="sample-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-purple-600/30 border border-purple-500/50 text-white">Gaming 4K FPS</button>
+                <button onclick="setSampleScene('cyberpunk')" data-sample="cyberpunk" class="sample-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white/[0.04] border border-white/10 text-gray-300 hover:text-white">Cyberpunk Cinema</button>
+                <button onclick="setSampleScene('anime')" data-sample="anime" class="sample-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white/[0.04] border border-white/10 text-gray-300 hover:text-white">Anime / Cartoon</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-mono text-gray-400">ZOOM:</span>
+                <select id="zoomSelect" onchange="updateZoom(this.value)" class="bg-obsidian border border-white/10 rounded-lg px-2 py-1 text-[11px] font-mono text-purple-300 outline-none">
+                  <option value="0.5">50%</option>
+                  <option value="1" selected>100%</option>
+                  <option value="1.5">150%</option>
+                  <option value="2">200%</option>
+                </select>
+                <button onclick="triggerUpload()" class="px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-[11px] text-purple-200 font-medium">
+                  <i class="fa-solid fa-folder-open mr-1"></i> Load Video/Image
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Before/After Split-Screen Viewport -->
+            <div class="glass-panel rounded-2xl p-2 sm:p-3 overflow-hidden shadow-glass">
+              <div id="compareViewport" class="relative w-full aspect-video rounded-xl overflow-hidden bg-black select-none">
+                <!-- Zoom Wrapper -->
+                <div id="zoomWrapper" class="relative w-full h-full origin-center transition-transform duration-200">
+                  <!-- BEFORE Layer (Original / Soft / Compressed) -->
+                  <canvas id="canvasBefore" class="absolute inset-0 w-full h-full object-cover" style="filter: blur(0.6px) contrast(0.94) saturate(0.88);"></canvas>
+                  <video id="userVideoBefore" class="hidden absolute inset-0 w-full h-full object-cover" muted loop playsinline></video>
+                  <img id="userImageBefore" class="hidden absolute inset-0 w-full h-full object-cover" alt="Original Upload" />
+
+                  <!-- AFTER Layer (AI Enhanced Clipped) -->
+                  <div id="afterClip" class="absolute inset-0 overflow-hidden" style="clip-path: inset(0 0 0 50%);">
+                    <canvas id="canvasAfter" class="absolute inset-0 w-full h-full object-cover"></canvas>
+                    <video id="userVideoAfter" class="hidden absolute inset-0 w-full h-full object-cover" muted loop playsinline></video>
+                    <img id="userImageAfter" class="hidden absolute inset-0 w-full h-full object-cover" alt="Enhanced Upload" />
+                  </div>
+                </div>
+
+                <!-- Labels -->
+                <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/15 text-[10px] font-mono text-gray-300 pointer-events-none">
+                  ORIGINAL • <span id="origResLabel">1080p • 30fps</span>
+                </div>
+                <div class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-purple-950/80 backdrop-blur-md border border-purple-400/40 text-[10px] font-mono text-purple-200 pointer-events-none shadow-purple-soft">
+                  AI ENHANCED • <span id="enhResLabel">4K UHD • Proteus v4</span>
+                </div>
+
+                <!-- Draggable Split Divider -->
+                <div id="splitDivider" class="compare-handle absolute top-0 bottom-0 w-0.5 bg-purple-400 shadow-[0_0_16px_rgba(168,85,247,1)] z-20" style="left: 50%;">
+                  <div class="w-9 h-9 rounded-full bg-obsidian border-2 border-purple-400 text-purple-300 shadow-purple-glow flex items-center justify-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-xs">
+                    <i class="fa-solid fa-arrows-left-right"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Playback & Frame-by-Frame Controls -->
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="stepFrame(-1)" title="Previous Frame" class="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-purple-500/20 border border-white/10 text-gray-200 text-xs flex items-center justify-center"><i class="fa-solid fa-backward-step"></i></button>
+                  <button onclick="togglePlay()" id="playPauseBtn" class="w-9 h-9 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs flex items-center justify-center shadow-purple-soft"><i class="fa-solid fa-pause"></i></button>
+                  <button onclick="stepFrame(1)" title="Next Frame" class="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-purple-500/20 border border-white/10 text-gray-200 text-xs flex items-center justify-center"><i class="fa-solid fa-forward-step"></i></button>
+                  <button onclick="toggleLoop()" id="loopBtn" title="Toggle Loop" class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-300 text-xs flex items-center justify-center ml-1"><i class="fa-solid fa-repeat"></i></button>
+                </div>
+                <div class="font-mono text-xs text-gray-300 bg-obsidian px-3 py-1.5 rounded-lg border border-white/10">
+                  FRAME <span id="currentFrameNum" class="text-purple-400 font-bold">142</span> / <span id="totalFramesNum">360</span>
+                </div>
+                <div class="flex items-center gap-2 text-[11px] font-mono text-gray-400">
+                  <span>SPLIT: <strong id="splitPctText" class="text-purple-300">50%</strong></span>
+                </div>
+              </div>
+
+              <!-- Filmstrip Scrub Timeline -->
+              <div class="mt-3 pt-3 border-t border-white/[0.06]">
+                <input type="range" id="frameScrub" min="1" max="360" value="142" class="purple-slider mb-2" oninput="scrubToFrame(this.value)" />
+                <div class="grid grid-cols-6 sm:grid-cols-8 gap-1.5" id="filmstripRow">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Inspector Panel -->
+          <div class="glass-panel rounded-2xl p-4 space-y-5 h-fit shadow-glass">
+            <div>
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-gray-400 mb-2">AI Model Engine</label>
+              <select id="aiModelSelect" onchange="updateModelLabel()" class="w-full bg-obsidian border border-purple-500/30 rounded-xl px-3 py-2.5 text-xs font-medium text-white outline-none focus:border-purple-400">
+                <option value="Proteus v4 Fine-Tune">Proteus v4 — Fine-Tune & General</option>
+                <option value="Iris v2 Face">Iris v2 — Face & Portrait Recovery</option>
+                <option value="Artemis v13 High Quality">Artemis v13 — High Quality Denoise</option>
+                <option value="Gaia CG/Gaming">Gaia CG/Gaming — Sharp Vector & HUD</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-gray-400 mb-2">Target Resolution</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="setTargetRes('2x HD', this)" class="res-btn px-3 py-2 rounded-xl text-[11px] font-mono bg-white/[0.04] border border-white/10 text-gray-300 hover:border-purple-400">2x HD</button>
+                <button onclick="setTargetRes('4K UHD', this)" class="res-btn px-3 py-2 rounded-xl text-[11px] font-mono bg-purple-600/30 border border-purple-400 text-white shadow-purple-soft">4K UHD</button>
+                <button onclick="setTargetRes('8K Master', this)" class="res-btn px-3 py-2 rounded-xl text-[11px] font-mono bg-white/[0.04] border border-white/10 text-gray-300 hover:border-purple-400">8K Master</button>
+                <button onclick="setTargetRes('16K Exp.', this)" class="res-btn px-3 py-2 rounded-xl text-[11px] font-mono bg-white/[0.04] border border-white/10 text-gray-300 hover:border-purple-400">16K Exp.</button>
+              </div>
+            </div>
+
+            <!-- Live Enhancement Sliders -->
+            <div class="space-y-4 pt-2 border-t border-white/[0.06]">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-purple-300">Model Parameters</span>
+                <button onclick="resetUpscaleSliders()" class="text-[10px] font-mono text-gray-400 hover:text-white">Reset</button>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5"><span>Sharpen</span><span id="valSharpen" class="font-mono text-purple-300">68%</span></div>
+                <input type="range" id="slSharpen" min="0" max="100" value="68" class="purple-slider" oninput="applyLiveFilters()" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5"><span>Recover Detail</span><span id="valDetail" class="font-mono text-purple-300">74%</span></div>
+                <input type="range" id="slDetail" min="0" max="100" value="74" class="purple-slider" oninput="applyLiveFilters()" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5"><span>De-noise</span><span id="valDenoise" class="font-mono text-purple-300">45%</span></div>
+                <input type="range" id="slDenoise" min="0" max="100" value="45" class="purple-slider" oninput="applyLiveFilters()" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5"><span>Anti-Aliasing / De-blur</span><span id="valDeblur" class="font-mono text-purple-300">52%</span></div>
+                <input type="range" id="slDeblur" min="0" max="100" value="52" class="purple-slider" oninput="applyLiveFilters()" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5"><span>Revert Compression</span><span id="valCompression" class="font-mono text-purple-300">60%</span></div>
+                <input type="range" id="slCompression" min="0" max="100" value="60" class="purple-slider" oninput="applyLiveFilters()" />
+              </div>
+            </div>
+
+            <button onclick="startProcessingModal('Video Upscaler (' + document.getElementById('aiModelSelect').value + ')')" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-sm font-bold text-white shadow-purple-glow transition-all active:scale-95 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-bolt"></i> Enhance & Render Frame-by-Frame
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 3. FRAME INTERPOLATION (FPS BOOST)                        -->
+      <!-- ========================================================= -->
+      <section id="view-interpolation" class="view-section space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-gauge-high text-fuchsia-400"></i> Frame Interpolation Studio</h2>
+            <p class="text-xs text-gray-400 mt-1">Optical-flow motion estimation converting 24/30fps footage into ultra-smooth 60, 120, or 240 FPS slow motion.</p>
+          </div>
+          <button onclick="startProcessingModal('Chronos Frame Interpolation')" class="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-semibold text-white shadow-purple-soft">Run Interpolation</button>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-4">
+          <!-- Side-by-Side Smoothness Canvas -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass-panel rounded-2xl p-3">
+              <div class="flex justify-between items-center mb-2 text-[11px] font-mono">
+                <span class="text-gray-400">INPUT SOURCE</span>
+                <span class="px-2 py-0.5 rounded bg-white/10 text-gray-300">24 FPS (Stepped)</span>
+              </div>
+              <canvas id="interpCanvasLeft" class="w-full aspect-video rounded-xl bg-obsidian border border-white/10"></canvas>
+            </div>
+            <div class="glass-panel rounded-2xl p-3 border-fuchsia-500/30">
+              <div class="flex justify-between items-center mb-2 text-[11px] font-mono">
+                <span class="text-fuchsia-300">AI INTERPOLATED</span>
+                <span id="interpFpsBadge" class="px-2 py-0.5 rounded bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/40">120 FPS (Smooth)</span>
+              </div>
+              <canvas id="interpCanvasRight" class="w-full aspect-video rounded-xl bg-obsidian border border-fuchsia-500/30"></canvas>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="glass-panel rounded-2xl p-4 space-y-4">
+            <div>
+              <label class="text-[11px] font-mono text-gray-400 uppercase block mb-2">Interpolation AI Model</label>
+              <select class="w-full bg-obsidian border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                <option>Chronos Fast v2 (Low Latency)</option>
+                <option selected>Apollo AI v8 (Best Slow-Motion)</option>
+                <option>Chronos Pro (Heavy Motion / Sports)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-mono text-gray-400 uppercase block mb-2">Target Frame Rate</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="setInterpFps(60, this)" class="interp-fps-btn py-2 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-gray-300">60 fps</button>
+                <button onclick="setInterpFps(120, this)" class="interp-fps-btn py-2 rounded-xl text-xs font-mono bg-fuchsia-600/30 border border-fuchsia-400 text-white">120 fps</button>
+                <button onclick="setInterpFps(240, this)" class="interp-fps-btn py-2 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-gray-300">240 fps</button>
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] font-mono text-gray-400 uppercase block mb-2">Slow-Motion Multiplier</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="setSlowMo(2, this)" class="slowmo-btn py-2 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-gray-300">2x</button>
+                <button onclick="setSlowMo(4, this)" class="slowmo-btn py-2 rounded-xl text-xs font-mono bg-purple-600/30 border border-purple-400 text-white">4x</button>
+                <button onclick="setSlowMo(8, this)" class="slowmo-btn py-2 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-gray-300">8x</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+              <div>
+                <div class="text-xs font-medium text-white">Duplicate Frame Removal</div>
+                <div class="text-[10px] text-gray-500">Auto-detect static repeats</div>
+              </div>
+              <div class="relative">
+                <input type="checkbox" id="chkDupFrame" class="toggle-checkbox sr-only" checked />
+                <label for="chkDupFrame" class="toggle-label block w-10 h-5 rounded-full bg-white/15 cursor-pointer transition-colors relative"><span class="toggle-dot block w-4 h-4 rounded-full bg-white absolute top-0.5 left-0.5 transition-transform"></span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 4. GAMING & HUD OPTIMIZER                                 -->
+      <!-- ========================================================= -->
+      <section id="view-gaming" class="view-section space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-gamepad text-indigo-400"></i> Gaming & HUD Optimizer</h2>
+            <p class="text-xs text-gray-400 mt-1">Tailored for Valorant, Warzone, CS2, GTA VI & Twitch/YouTube clips with zero UI distortion.</p>
+          </div>
+          <button onclick="startProcessingModal('Gaming & HUD Optimizer')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-purple-soft">Optimize Clip</button>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-[1fr_330px] gap-4">
+          <div class="glass-panel rounded-2xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-mono text-indigo-300"><i class="fa-solid fa-crosshairs mr-1"></i> LIVE HUD EDGE LOCK PREVIEW</span>
+              <div class="flex gap-2">
+                <button onclick="applyGamingPreset('esports')" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-[11px] text-indigo-200 font-medium">Esports Clarity</button>
+                <button onclick="applyGamingPreset('raytrace')" class="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10 text-[11px] text-gray-300 hover:text-white">RTX Contrast</button>
+                <button onclick="applyGamingPreset('twitch')" class="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10 text-[11px] text-gray-300 hover:text-white">Twitch De-block</button>
+              </div>
+            </div>
+            <div class="relative rounded-xl overflow-hidden bg-obsidian border border-indigo-500/25 aspect-video">
+              <canvas id="gamingCanvas" class="w-full h-full object-cover"></canvas>
+              <div id="hudOverlayBadge" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/75 border border-emerald-400/40 text-[10px] font-mono text-emerald-300">
+                HUD LOCK: ACTIVE • TEXT & MINIMAP SHARP
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 space-y-4">
+            <div>
+              <div class="flex justify-between text-xs mb-1.5"><span>High-Motion Clarity</span><span id="gValMotion" class="font-mono text-indigo-300">78%</span></div>
+              <input type="range" id="gMotion" min="0" max="100" value="78" class="purple-slider" oninput="updateGamingPreview()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5"><span>Shadow Boost (Dark Corners)</span><span id="gValShadow" class="font-mono text-indigo-300">62%</span></div>
+              <input type="range" id="gShadow" min="0" max="100" value="62" class="purple-slider" oninput="updateGamingPreview()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5"><span>Macroblock Artifact Removal</span><span id="gValBlock" class="font-mono text-indigo-300">70%</span></div>
+              <input type="range" id="gBlock" min="0" max="100" value="70" class="purple-slider" oninput="updateGamingPreview()" />
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-white/[0.06]">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-200">HUD / Text Edge Preservation</span>
+                <div class="relative">
+                  <input type="checkbox" id="chkHudLock" class="toggle-checkbox sr-only" checked onchange="updateGamingPreview()" />
+                  <label for="chkHudLock" class="toggle-label block w-10 h-5 rounded-full bg-white/15 cursor-pointer relative"><span class="toggle-dot block w-4 h-4 rounded-full bg-white absolute top-0.5 left-0.5 transition-transform"></span></label>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-200">120 FPS Frame Stabilization</span>
+                <div class="relative">
+                  <input type="checkbox" id="chkGameStab" class="toggle-checkbox sr-only" checked />
+                  <label for="chkGameStab" class="toggle-label block w-10 h-5 rounded-full bg-white/15 cursor-pointer relative"><span class="toggle-dot block w-4 h-4 rounded-full bg-white absolute top-0.5 left-0.5 transition-transform"></span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 5. RESTORATION & STABILIZATION                            -->
+      <!-- ========================================================= -->
+      <section id="view-restoration" class="view-section space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-film text-cyan-400"></i> Restoration & Stabilization</h2>
+            <p class="text-xs text-gray-400 mt-1">Eliminate camera shake, film flicker, scratches, and heavy grain from archival or handheld footage.</p>
+          </div>
+          <button onclick="startProcessingModal('Restoration & Stabilization')" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white">Apply Restoration</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-sun"></i></div>
+            <h3 class="font-semibold text-white text-sm">Auto De-Flicker</h3>
+            <p class="text-[11px] text-gray-400">Balances exposure flicker from LED lighting or old 8mm/16mm film reels.</p>
+            <div class="flex justify-between text-xs pt-2"><span>Strength</span><span id="rValFlicker" class="font-mono text-cyan-300">55%</span></div>
+            <input type="range" min="0" max="100" value="55" class="purple-slider" oninput="document.getElementById('rValFlicker').textContent=this.value+'%'" />
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-braille"></i></div>
+            <h3 class="font-semibold text-white text-sm">Film Grain Control</h3>
+            <p class="text-[11px] text-gray-400">Add organic 35mm cinema grain or remove digital noise without plastic skin.</p>
+            <div class="flex justify-between text-xs pt-2"><span>Grain Amount</span><span id="rValGrain" class="font-mono text-purple-300">22%</span></div>
+            <input type="range" min="0" max="100" value="22" class="purple-slider" oninput="document.getElementById('rValGrain').textContent=this.value+'%'" />
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-fuchsia-500/15 text-fuchsia-400 flex items-center justify-center"><i class="fa-solid fa-crop-simple"></i></div>
+            <h3 class="font-semibold text-white text-sm">Stabilization Crop</h3>
+            <p class="text-[11px] text-gray-400">Smooths handheld camera jitter with auto-crop edge compensation.</p>
+            <div class="flex justify-between text-xs pt-2"><span>Auto-Crop</span><span id="rValCrop" class="font-mono text-fuchsia-300">8%</span></div>
+            <input type="range" min="0" max="25" value="8" class="purple-slider" oninput="document.getElementById('rValCrop').textContent=this.value+'%'" />
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-bandage"></i></div>
+            <h3 class="font-semibold text-white text-sm">Scratch & Dust Repair</h3>
+            <p class="text-[11px] text-gray-400">AI in-painting detects vertical scratches and dust spots frame by frame.</p>
+            <div class="flex justify-between text-xs pt-2"><span>Sensitivity</span><span id="rValScratch" class="font-mono text-emerald-300">68%</span></div>
+            <input type="range" min="0" max="100" value="68" class="purple-slider" oninput="document.getElementById('rValScratch').textContent=this.value+'%'" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 6. EXPORT QUEUE / RENDER MANAGER                          -->
+      <!-- ========================================================= -->
+      <section id="view-queue" class="view-section space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-list-check text-emerald-400"></i> Export Queue & Render Manager</h2>
+            <p class="text-xs text-gray-400 mt-1">Manage batch jobs, monitor live rendering speeds, and configure professional export codecs.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="codecSelect" class="bg-obsidian border border-purple-500/30 rounded-xl px-3 py-2 text-xs font-mono text-purple-200 outline-none">
+              <option>H.265 / HEVC (10-bit)</option>
+              <option>H.264 (High Profile)</option>
+              <option>Apple ProRes 422 HQ</option>
+              <option>AV1 (Web / Ultra Compress)</option>
+            </select>
+            <button onclick="addQueueJob()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white">
+              <i class="fa-solid fa-plus mr-1"></i> Add Job
+            </button>
+          </div>
+        </div>
+
+        <div id="queueList" class="space-y-3">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= FRAME-BY-FRAME PROCESSING MODAL ================= -->
+  <div id="processingModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl border border-purple-500/40 max-w-xl w-full p-5 sm:p-6 shadow-purple-glow">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-purple-600/30 border border-purple-400/50 flex items-center justify-center text-purple-300">
+            <i class="fa-solid fa-gear fa-spin"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm" id="modalJobTitle">Processing Video Upscaler</h3>
+            <p class="text-[11px] font-mono text-purple-300" id="modalModelName">Active Model: Proteus v4 Fine-Tune</p>
+          </div>
+        </div>
+        <button onclick="closeProcessingModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-gray-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Live Scanline Preview -->
+      <div class="relative aspect-video rounded-2xl overflow-hidden bg-obsidian border border-purple-500/30 mb-4">
+        <canvas id="modalPreviewCanvas" class="w-full h-full object-cover"></canvas>
+        <div class="render-scanline"></div>
+        <div class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/75 border border-purple-400/40 text-[10px] font-mono text-purple-200">
+          AI NEURAL PASS • <span id="modalPctText">0%</span>
+        </div>
+        <div class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/75 border border-white/15 text-[10px] font-mono text-emerald-300">
+          GPU: <span id="modalGpuPct">94%</span>
+        </div>
+      </div>
+
+      <!-- Frame Counter & Progress Bar -->
+      <div class="flex items-center justify-between text-xs font-mono mb-2">
+        <span class="text-white" id="modalFrameCounter">Processing Frame 0 / 360</span>
+        <span class="text-purple-300" id="modalSpeedEta">44.2 fps • ETA 00:08</span>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden mb-4">
+        <div id="modalProgressBar" class="h-full w-0 progress-shimmer rounded-full transition-all duration-150"></div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closeProcessingModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-gray-200">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    // State
+    let currentRoute = 'dashboard';
+    let currentSample = 'gaming';
+    let isPlaying = true;
+    let isLooping = true;
+    let currentFrame = 142;
+    const totalFrames = 360;
+    let splitPct = 50;
+    let isUserMedia = false;
+    let userMediaType = null; // 'video' | 'image'
+    let renderInterval = null;
+    let animTick = 0;
+    let interpFps = 120;
+    let slowMo = 4;
+
+    const queueJobs = [
+      { id: 1, name: 'Valorant_Ace_Clutch.mp4', model: 'Gaia CG/Gaming', target: '4K • 120 FPS', codec: 'H.265 / HEVC', progress: 64, fps: '48.2 fps', eta: '01:14', status: 'rendering' },
+      { id: 2, name: 'Cyberpunk_Night_Walk.mov', model: 'Proteus v4 Fine-Tune', target: '8K Master • 60 FPS', codec: 'ProRes 422', progress: 12, fps: '21.5 fps', eta: '04:40', status: 'queued' },
+      { id: 3, name: 'Anime_AMV_Sequence.mp4', model: 'Chronos Fast', target: '4K • 240 FPS', codec: 'AV1', progress: 100, fps: '62.0 fps', eta: 'Done', status: 'done' },
+    ];
+
+    // Toast notification helper
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const color = type === 'success' ? 'border-emerald-500/50 text-emerald-300' :
+                    type === 'warn' ? 'border-amber-500/50 text-amber-300' :
+                    'border-purple-500/50 text-purple-200';
+      const icon = type === 'success' ? 'fa-circle-check text-emerald-400' :
+                   type === 'warn' ? 'fa-triangle-exclamation text-amber-400' :
+                   'fa-sparkles text-purple-400';
+      const el = document.createElement('div');
+      el.className = `toast-anim pointer-events-auto glass-panel border ${color} rounded-xl px-4 py-3 text-xs font-medium shadow-glass flex items-center gap-2.5`;
+      el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    // Navigation between dedicated views
+    function navigateTo(route) {
+      currentRoute = route;
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`view-${route}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('[data-route]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.route === route);
+      });
+      if (route === 'queue') renderQueue();
+    }
+
+    // Slider visual track fill helper
+    function syncSliderFill(slider) {
+      const min = Number(slider.min || 0);
+      const max = Number(slider.max || 100);
+      const pct = ((Number(slider.value) - min) / (max - min)) * 100;
+      slider.style.setProperty('--val', `${pct}%`);
+    }
+
+    // Upload real local image / video
+    function triggerUpload() {
+      document.getElementById('mediaUploadInput').click();
+    }
+
+    document.getElementById('mediaUploadInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      isUserMedia = true;
+      navigateTo('upscaler');
+
+      const cB = document.getElementById('canvasBefore');
+      const cA = document.getElementById('canvasAfter');
+      const vB = document.getElementById('userVideoBefore');
+      const vA = document.getElementById('userVideoAfter');
+      const iB = document.getElementById('userImageBefore');
+      const iA = document.getElementById('userImageAfter');
+
+      [cB, cA, vB, vA, iB, iA].forEach(el => el.classList.add('hidden'));
+
+      if (file.type.startsWith('video/')) {
+        userMediaType = 'video';
+        vB.src = url; vA.src = url;
+        vB.classList.remove('hidden'); vA.classList.remove('hidden');
+        vB.play(); vA.play();
+        showToast(`Loaded video: ${file.name}`, 'success');
+      } else {
+        userMediaType = 'image';
+        iB.src = url; iA.src = url;
+        iB.classList.remove('hidden'); iA.classList.remove('hidden');
+        showToast(`Loaded image: ${file.name}`, 'success');
+      }
+      applyLiveFilters();
+    });
+
+    // Built-in Canvas Sample Renderer (Cyberpunk / Gaming / Anime)
+    function drawSampleFrame(ctx, w, h, scene, tick, enhanced = true) {
+      ctx.clearRect(0, 0, w, h);
+
+      // Sky gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      if (scene === 'gaming') {
+        sky.addColorStop(0, '#09091a'); sky.addColorStop(0.6, '#1c1038'); sky.addColorStop(1, '#2d124a');
+      } else if (scene === 'cyberpunk') {
+        sky.addColorStop(0, '#06030d'); sky.addColorStop(0.55, '#190b33'); sky.addColorStop(1, '#4c1d95');
+      } else {
+        sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.5, '#3b0764'); sky.addColorStop(1, '#a21caf');
+      }
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Glowing Sun / Orb
+      const orbX = w * 0.5 + Math.sin(tick * 0.015) * 18;
+      const orbY = h * 0.38;
+      const orbGrad = ctx.createRadialGradient(orbX, orbY, 10, orbX, orbY, h * 0.28);
+      orbGrad.addColorStop(0, enhanced ? '#f5d0fe' : '#c084fc');
+      orbGrad.addColorStop(0.45, 'rgba(168,85,247,0.45)');
+      orbGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = orbGrad;
+      ctx.beginPath(); ctx.arc(orbX, orbY, h * 0.28, 0, Math.PI * 2); ctx.fill();
+
+      // Perspective Neon Grid Floor
+      const horizon = h * 0.62;
+      ctx.strokeStyle = enhanced ? 'rgba(192,132,252,0.65)' : 'rgba(139,92,246,0.28)';
+      ctx.lineWidth = enhanced ? 1.5 : 1;
+      for (let i = -8; i <= 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(w / 2 + i * 24, horizon);
+        ctx.lineTo(w / 2 + i * 150, h);
+        ctx.stroke();
+      }
+      for (let j = 0; j < 7; j++) {
+        const y = horizon + ((j * 26 + (tick * 2) % 26) / 182) * (h - horizon);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Stylized Skyline Silhouettes
+      ctx.fillStyle = enhanced ? '#090612' : '#120d1f';
+      const bars = [
+        [0.05, 0.28, 0.08], [0.14, 0.42, 0.07], [0.22, 0.22, 0.09],
+        [0.68, 0.34, 0.08], [0.77, 0.48, 0.09], [0.87, 0.3, 0.08]
+      ];
+      bars.forEach(([x, bh, bw]) => {
+        ctx.fillRect(w * x, horizon - h * bh, w * bw, h * bh);
+        if (enhanced) {
+          ctx.fillStyle = 'rgba(192,132,252,0.85)';
+          ctx.fillRect(w * x + 6, horizon - h * bh + 10, 4, h * bh * 0.55);
+          ctx.fillStyle = '#090612';
+        }
+      });
+
+      // Gaming HUD elements when gaming scene is selected
+      if (scene === 'gaming') {
+        ctx.strokeStyle = enhanced ? '#34d399' : 'rgba(52,211,153,0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(w / 2, h / 2, 12, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = enhanced ? '#f8fafc' : '#94a3b8';
+        ctx.font = `bold ${Math.round(h * 0.04)}px "JetBrains Mono", monospace`;
+        ctx.fillText('HP 100  |  ARMOR 50', w * 0.04, h * 0.92);
+        ctx.fillText('FPS: 120', w * 0.82, h * 0.14);
+      }
+
+      // Moving energy particles
+      for (let p = 0; p < 10; p++) {
+        const px = ((p * 97 + tick * 2.2) % w);
+        const py = h * 0.25 + Math.sin(tick * 0.04 + p) * 55;
+        ctx.fillStyle = enhanced ? '#e879f9' : 'rgba(168,85,247,0.4)';
+        ctx.beginPath(); ctx.arc(px, py, enhanced ? 2.5 : 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function setSampleScene(scene) {
+      isUserMedia = false;
+      currentSample = scene;
+      document.getElementById('userVideoBefore').classList.add('hidden');
+      document.getElementById('userVideoAfter').classList.add('hidden');
+      document.getElementById('userImageBefore').classList.add('hidden');
+      document.getElementById('userImageAfter').classList.add('hidden');
+      document.getElementById('canvasBefore').classList.remove('hidden');
+      document.getElementById('canvasAfter').classList.remove('hidden');
+
+      document.querySelectorAll('.sample-btn').forEach(btn => {
+        const active = btn.dataset.sample === scene;
+        btn.className = active
+          ? 'sample-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-purple-600/30 border border-purple-500/50 text-white'
+          : 'sample-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white/[0.04] border border-white/10 text-gray-300 hover:text-white';
+      });
+      showToast(`Loaded sample: ${scene.toUpperCase()}`);
+    }
+
+    // Apply live CSS filters on Enhanced layer based on sliders
+    function applyLiveFilters() {
+      const sh = Number(document.getElementById('slSharpen').value);
+      const dt = Number(document.getElementById('slDetail').value);
+      const dn = Number(document.getElementById('slDenoise').value);
+      const db = Number(document.getElementById('slDeblur').value);
+      const cp = Number(document.getElementById('slCompression').value);
+
+      document.getElementById('valSharpen').textContent = `${sh}%`;
+      document.getElementById('valDetail').textContent = `${dt}%`;
+      document.getElementById('valDenoise').textContent = `${dn}%`;
+      document.getElementById('valDeblur').textContent = `${db}%`;
+      document.getElementById('valCompression').textContent = `${cp}%`;
+
+      document.querySelectorAll('.purple-slider').forEach(syncSliderFill);
+
+      const contrast = 1 + (sh * 0.0032) + (cp * 0.0012);
+      const saturate = 1 + (dt * 0.0035);
+      const brightness = 1 + (db * 0.001);
+      const filterStr = `contrast(${contrast.toFixed(2)}) saturate(${saturate.toFixed(2)}) brightness(${brightness.toFixed(2)})`;
+
+      ['canvasAfter', 'userVideoAfter', 'userImageAfter'].forEach(id => {
+        document.getElementById(id).style.filter = filterStr;
+      });
+    }
+
+    function resetUpscaleSliders() {
+      document.getElementById('slSharpen').value = 68;
+      document.getElementById('slDetail').value = 74;
+      document.getElementById('slDenoise').value = 45;
+      document.getElementById('slDeblur').value = 52;
+      document.getElementById('slCompression').value = 60;
+      applyLiveFilters();
+      showToast('Parameters reset to Proteus v4 defaults');
+    }
+
+    function updateModelLabel() {
+      const model = document.getElementById('aiModelSelect').value;
+      const res = document.querySelector('.res-btn.bg-purple-600\\/30')?.textContent || '4K UHD';
+      document.getElementById('enhResLabel').textContent = `${res} • ${model}`;
+      showToast(`Switched AI Engine to ${model}`);
+    }
+
+    function setTargetRes(res, el) {
+      document.querySelectorAll('.res-btn').forEach(b => {
+        b.className = 'res-btn px-3 py-2 rounded-xl text-[11px] font-mono bg-white/[0.04] border border-white/10 text-gray-300 hover:border-purple-400';
+      });
+      el.className = 'res-btn px-3 py-2 rounded-xl text-[11px] font-mono bg-purple-600/30 border border-purple-400 text-white shadow-purple-soft';
+      updateModelLabel();
+    }
+
+    function updateZoom(val) {
+      document.getElementById('zoomWrapper').style.transform = `scale(${val})`;
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      document.getElementById('playPauseBtn').innerHTML = isPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+      if (isUserMedia && userMediaType === 'video') {
+        const vB = document.getElementById('userVideoBefore');
+        const vA = document.getElementById('userVideoAfter');
+        isPlaying ? (vB.play(), vA.play()) : (vB.pause(), vA.pause());
+      }
+    }
+
+    function toggleLoop() {
+      isLooping = !isLooping;
+      document.getElementById('loopBtn').classList.toggle('bg-purple-500/20', isLooping);
+      document.getElementById('loopBtn').classList.toggle('text-purple-300', isLooping);
+      showToast(`Looping ${isLooping ? 'enabled' : 'disabled'}`);
+    }
+
+    function stepFrame(delta) {
+      currentFrame = Math.max(1, Math.min(totalFrames, currentFrame + delta));
+      document.getElementById('currentFrameNum').textContent = currentFrame;
+      document.getElementById('frameScrub').value = currentFrame;
+      syncSliderFill(document.getElementById('frameScrub'));
+      animTick += delta * 3;
+    }
+
+    function scrubToFrame(val) {
+      currentFrame = Number(val);
+      document.getElementById('currentFrameNum').textContent = currentFrame;
+      syncSliderFill(document.getElementById('frameScrub'));
+      animTick = currentFrame * 2;
+    }
+
+    // Filmstrip thumbnails
+    function buildFilmstrip() {
+      const row = document.getElementById('filmstripRow');
+      row.innerHTML = '';
+      for (let i = 0; i < 8; i++) {
+        const fNum = Math.round(1 + i * (totalFrames / 8));
+        const btn = document.createElement('button');
+        btn.className = 'h-9 rounded-lg border border-white/10 bg-gradient-to-br from-purple-950/60 to-obsidian hover:border-purple-400 text-[9px] font-mono text-gray-400 hover:text-white transition-all';
+        btn.textContent = `F${fNum}`;
+        btn.onclick = () => scrubToFrame(fNum);
+        row.appendChild(btn);
+      }
+    }
+
+    // Draggable split-screen comparison slider
+    function initSplitSlider() {
+      const vp = document.getElementById('compareViewport');
+      const div = document.getElementById('splitDivider');
+      const clip = document.getElementById('afterClip');
+      let dragging = false;
+
+      const setSplit = (clientX) => {
+        const rect = vp.getBoundingClientRect();
+        let pct = ((clientX - rect.left) / rect.width) * 100;
+        pct = Math.max(2, Math.min(98, pct));
+        splitPct = Math.round(pct);
+        div.style.left = `${pct}%`;
+        clip.style.clipPath = `inset(0 0 0 ${pct}%)`;
+        document.getElementById('splitPctText').textContent = `${splitPct}%`;
+      };
+
+      div.addEventListener('pointerdown', (e) => { dragging = true; div.setPointerCapture(e.pointerId); });
+      vp.addEventListener('pointermove', (e) => { if (dragging) setSplit(e.clientX); });
+      vp.addEventListener('pointerup', () => { dragging = false; });
+      vp.addEventListener('click', (e) => { if (!dragging) setSplit(e.clientX); });
+    }
+
+    // Interpolation Controls
+    function setInterpFps(fps, el) {
+      interpFps = fps;
+      document.getElementById('interpFpsBadge').textContent = `${fps} FPS (Smooth)`;
+      document.querySelectorAll('.interp-fps-btn').forEach(b => b.className = 'interp-fps-btn py-2 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-gray-300');
+      el.className = 'interp-fps-btn py-2 rounded-xl text-xs font-mono bg-fuchsia-600/30 border border-fuchsia-400 text-white';
+      showToast(`Target set to ${fps} FPS`);
+    }
+
+    function setSlowMo(mult, el) {
+      slowMo = mult;
+      document.querySelectorAll('.slowmo-btn').forEach(b => b.className = 'slowmo-btn py-2 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-gray-300');
+      el.className = 'slowmo-btn py-2 rounded-xl text-xs font-mono bg-purple-600/30 border border-purple-400 text-white';
+      showToast(`Slow-motion multiplier set to ${mult}x`);
+    }
+
+    // Gaming Optimizer Controls
+    function updateGamingPreview() {
+      const m = document.getElementById('gMotion').value;
+      const s = document.getElementById('gShadow').value;
+      const b = document.getElementById('gBlock').value;
+      document.getElementById('gValMotion').textContent = `${m}%`;
+      document.getElementById('gValShadow').textContent = `${s}%`;
+      document.getElementById('gValBlock').textContent = `${b}%`;
+      document.querySelectorAll('#view-gaming .purple-slider').forEach(syncSliderFill);
+
+      const locked = document.getElementById('chkHudLock').checked;
+      document.getElementById('hudOverlayBadge').textContent = locked
+        ? 'HUD LOCK: ACTIVE • TEXT & MINIMAP SHARP'
+        : 'HUD LOCK: OFF • STANDARD PASS';
+      document.getElementById('gamingCanvas').style.filter = `contrast(${(1 + m * 0.003).toFixed(2)}) brightness(${(0.95 + s * 0.003).toFixed(2)}) saturate(${(1 + b * 0.002).toFixed(2)})`;
+    }
+
+    function applyGamingPreset(name) {
+      if (name === 'esports') { document.getElementById('gMotion').value = 88; document.getElementById('gShadow').value = 72; document.getElementById('gBlock').value = 65; }
+      if (name === 'raytrace') { document.getElementById('gMotion').value = 75; document.getElementById('gShadow').value = 40; document.getElementById('gBlock').value = 80; }
+      if (name === 'twitch') { document.getElementById('gMotion').value = 70; document.getElementById('gShadow').value = 60; document.getElementById('gBlock').value = 95; }
+      updateGamingPreview();
+      showToast(`Applied ${name.toUpperCase()} gaming preset`, 'success');
+    }
+
+    // Export Queue Renderer
+    function renderQueue() {
+      const list = document.getElementById('queueList');
+      list.innerHTML = queueJobs.map(job => `
+        <div class="glass-panel rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="font-semibold text-white text-sm truncate">${job.name}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono ${
+                job.status === 'done' ? 'bg-emerald-500/20 text-emerald-300' :
+                job.status === 'rendering' ? 'bg-purple-500/25 text-purple-200' :
+                'bg-amber-500/20 text-amber-300'
+              }">${job.status.toUpperCase()}</span>
+            </div>
+            <div class="text-[11px] font-mono text-gray-400">${job.model} • ${job.target} • ${job.codec}</div>
+            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-3">
+              <div class="h-full rounded-full ${job.status === 'done' ? 'bg-emerald-500' : 'progress-shimmer'}" style="width:${job.progress}%"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 shrink-0 font-mono text-xs">
+            <div class="text-right">
+              <div class="text-purple-300">${job.fps}</div>
+              <div class="text-[10px] text-gray-500">ETA: ${job.eta}</div>
+            </div>
+            <button onclick="showToast('${job.status === 'done' ? 'Downloading enhanced video...' : 'Job is still processing'}', '${job.status === 'done' ? 'success' : 'info'}')" class="px-3.5 py-2 rounded-xl ${job.status === 'done' ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-white/[0.06] text-gray-300'} text-xs font-sans font-medium">
+              <i class="fa-solid ${job.status === 'done' ? 'fa-download' : 'fa-clock'} mr-1"></i> ${job.status === 'done' ? 'Download' : 'Pending'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('topQueueBadge').textContent = queueJobs.length;
+      document.getElementById('sideQueueBadge').textContent = queueJobs.length;
+      document.getElementById('dashActiveJobs').textContent = queueJobs.length;
+    }
+
+    function addQueueJob() {
+      const codec = document.getElementById('codecSelect').value;
+      const model = document.getElementById('aiModelSelect').value;
+      queueJobs.unshift({
+        id: Date.now(),
+        name: `Aether_Clip_${Math.floor(Math.random()*900+100)}.mp4`,
+        model, target: '4K UHD • 60 FPS', codec, progress: 0, fps: '38.4 fps', eta: '02:10', status: 'queued'
+      });
+      renderQueue();
+      showToast('Added new job to Export Queue', 'success');
+    }
+
+    // Frame-by-Frame Processing Modal Simulation
+    function startProcessingModal(jobTitle) {
+      const modal = document.getElementById('processingModal');
+      modal.classList.remove('hidden');
+      document.getElementById('modalJobTitle').textContent = `Processing: ${jobTitle}`;
+      document.getElementById('modalModelName').textContent = `Active Model: ${document.getElementById('aiModelSelect').value}`;
+
+      let f = 0;
+      clearInterval(renderInterval);
+      renderInterval = setInterval(() => {
+        f += 6;
+        if (f >= totalFrames) {
+          f = totalFrames;
+          clearInterval(renderInterval);
+          showToast('Frame-by-frame enhancement completed!', 'success');
+        }
+        const pct = Math.round((f / totalFrames) * 100);
+        document.getElementById('modalFrameCounter').textContent = `Processing Frame ${f} / ${totalFrames}`;
+        document.getElementById('modalPctText').textContent = `${pct}%`;
+        document.getElementById('modalProgressBar').style.width = `${pct}%`;
+        document.getElementById('modalGpuPct').textContent = `${88 + Math.floor(Math.random() * 10)}%`;
+        const remSec = Math.max(0, Math.round((totalFrames - f) / 44));
+        document.getElementById('modalSpeedEta').textContent = `${(41 + Math.random()*7).toFixed(1)} fps • ETA 00:${String(remSec).padStart(2,'0')}`;
+
+        // Draw preview canvas in modal
+        const mc = document.getElementById('modalPreviewCanvas');
+        mc.width = 640; mc.height = 360;
+        drawSampleFrame(mc.getContext('2d'), 640, 360, currentSample, f, true);
+      }, 90);
+    }
+
+    function closeProcessingModal() {
+      clearInterval(renderInterval);
+      document.getElementById('processingModal').classList.add('hidden');
+    }
+
+    // Global animation loop for live canvases
+    function mainLoop() {
+      if (isPlaying) {
+        animTick += 1;
+        if (animTick % 3 === 0) {
+          currentFrame = (currentFrame % totalFrames) + 1;
+          document.getElementById('currentFrameNum').textContent = currentFrame;
+          document.getElementById('frameScrub').value = currentFrame;
+          syncSliderFill(document.getElementById('frameScrub'));
+        }
+      }
+
+      // Upscaler Canvases
+      if (!isUserMedia) {
+        const cb = document.getElementById('canvasBefore');
+        const ca = document.getElementById('canvasAfter');
+        if (cb.width !== 640) { cb.width = 640; cb.height = 360; ca.width = 640; ca.height = 360; }
+        drawSampleFrame(cb.getContext('2d'), 640, 360, currentSample, animTick, false);
+        drawSampleFrame(ca.getContext('2d'), 640, 360, currentSample, animTick, true);
+      }
+
+      // Interpolation Canvases
+      const il = document.getElementById('interpCanvasLeft');
+      const ir = document.getElementById('interpCanvasRight');
+      if (il && ir) {
+        if (il.width !== 480) { il.width = 480; il.height = 270; ir.width = 480; ir.height = 270; }
+        const lctx = il.getContext('2d'), rctx = ir.getContext('2d');
+        lctx.clearRect(0,0,480,270); rctx.clearRect(0,0,480,270);
+        lctx.fillStyle = '#090912'; rctx.fillStyle = '#090912';
+        lctx.fillRect(0,0,480,270); rctx.fillRect(0,0,480,270);
+        const steppedX = 80 + ((Math.floor(animTick / 8) * 28) % 320);
+        const smoothX = 80 + ((animTick * 3.5) % 320);
+        lctx.fillStyle = '#64748b'; lctx.beginPath(); lctx.arc(steppedX, 135, 22, 0, Math.PI*2); lctx.fill();
+        const g = rctx.createRadialGradient(smoothX, 135, 4, smoothX, 135, 28);
+        g.addColorStop(0, '#f5d0fe'); g.addColorStop(1, '#a855f7');
+        rctx.fillStyle = g; rctx.beginPath(); rctx.arc(smoothX, 135, 22, 0, Math.PI*2); rctx.fill();
+      }
+
+      // Gaming Canvas
+      const gc = document.getElementById('gamingCanvas');
+      if (gc) {
+        if (gc.width !== 640) { gc.width = 640; gc.height = 360; }
+        drawSampleFrame(gc.getContext('2d'), 640, 360, 'gaming', animTick, true);
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // Subtle GPU load simulator
+    setInterval(() => {
+      const load = 18 + Math.floor(Math.random() * 14);
+      document.getElementById('gpuLoadPct').textContent = `${load}%`;
+      document.getElementById('gpuLoadBar').style.width = `${load}%`;
+      document.getElementById('gpuTemp').textContent = `${46 + Math.floor(Math.random() * 6)}°C`;
+    }, 2200);
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      buildFilmstrip();
+      initSplitSlider();
+      applyLiveFilters();
+      updateGamingPreview();
+      renderQueue();
+      document.querySelectorAll('.purple-slider').forEach(syncSliderFill);
+      mainLoop();
+    });
+  </script>
+</body>
+</html>
